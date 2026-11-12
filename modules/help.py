@@ -3,7 +3,7 @@ from telegram import InlineKeyboardButton as Btn, InlineKeyboardMarkup as Markup
 from telegram.constants import ChatType
 
 import db
-from config import OWNER_URL, START_IMAGE, SUPPORT_URL
+from config import START_IMAGE, SUPPORT_URL
 from core import (HELP, build_message, callback, command, emo, emo_icon, emoji_ids, esc, log, mention, reply, sbtn,
                   send_log, smallcaps, user_photo)
 
@@ -17,13 +17,15 @@ def _sc(text):
 
 # Order of the buttons in /help; sections that are not listed here are appended at the end.
 HELP_ORDER = ["federation", "filters", "locks", "notes", "reports", "user", "welcome", "moderation",
-              "biolink", "nsfw", "owner"]
+              "biolink", "nsfw"]
+HIDDEN = {"owner"}                                        # sections never shown in /help
 LABELS = {"nsfw": "ɴꜱꜰᴡ", "biolink": "ʙɪᴏʟɪɴᴋ"}
 HELP_HEADER = "<b>ʜєʟᴘ</b>\n\nᴀʟʟ ᴄᴏᴍᴍᴀɴᴅꜱ ᴄᴀɴ ʙє ᴜꜱєᴅ ᴡɪᴛʜ ᴛʜє ꜰᴏʟʟᴏᴡɪɴɢ: / !"
 
 
 def help_sections():
-    names = [s for s in HELP_ORDER if s in HELP] + [s for s in HELP if s not in HELP_ORDER]
+    names = [s for s in HELP_ORDER if s in HELP and s not in HIDDEN] + \
+            [s for s in HELP if s not in HELP_ORDER and s not in HIDDEN]
     return names
 
 
@@ -60,7 +62,7 @@ async def help_cb(update, ctx):
         await q.message.delete()
     elif arg == "back":
         await _show(q, ctx, HELP_HEADER, help_markup())
-    elif arg in HELP:
+    elif arg in HELP and arg not in HIDDEN:
         await _show(q, ctx, help_text(arg), Markup([[sbtn("ʙᴀᴄᴋ", "primary", callback_data="help:back")]]))
 
 
@@ -94,11 +96,7 @@ def start_content(ctx, user, custom):
     add = f"https://t.me/{ctx.bot.username}?startgroup=true&admin=delete_messages+restrict_members+pin_messages+invite_users"
     ic = lambda s: emo_icon(s, custom)
     rows = [[sbtn("➕ ᴀᴅᴅ ᴍє ɪɴ ʏᴏᴜʀ ɢʀᴏᴜᴘ ➕", "success", url=add)]]
-    row2 = []
-    if OWNER_URL:
-        row2.append(sbtn("💬 ᴏᴡɴєʀ", "primary", url=OWNER_URL))
-    row2.append(sbtn("💁 ꜱᴜᴘᴘᴏʀᴛ", "primary", url=SUPPORT_URL))
-    rows.append(row2)
+    rows.append([sbtn("💁 ꜱᴜᴘᴘᴏʀᴛ", "primary", url=SUPPORT_URL)])
     rows.append([sbtn("📚 ʜєʟᴘ ᴀɴᴅ ᴄᴏᴍᴍᴀɴᴅꜱ", "success", callback_data="help:back")])
     return text, Markup(rows)
 
