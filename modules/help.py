@@ -7,11 +7,19 @@ from config import OWNER_URL, START_IMAGE, SUPPORT_URL
 from core import (HELP, build_message, callback, command, emo, emo_icon, emoji_ids, esc, log, mention, reply, sbtn,
                   send_log, smallcaps, user_photo)
 
+_SC = dict(zip("abcdefghijklmnopqrstuvwxyz", "ᴀʙᴄᴅєꜰɢʜɪᴊᴋʟᴍɴᴏᴘǫʀꜱᴛᴜᴠᴡxʏᴢ"))
+
+
+def _sc(text):
+    """Turn plain text into the small-caps style used everywhere in the bot (for dynamic labels)."""
+    return "".join(_SC.get(c.lower(), c) for c in text)
+
+
 # Order of the buttons in /help; sections that are not listed here are appended at the end.
 HELP_ORDER = ["federation", "filters", "locks", "notes", "reports", "user", "welcome", "moderation",
               "biolink", "nsfw", "owner"]
-LABELS = {"nsfw": "NSFW", "biolink": "BioLink"}
-HELP_HEADER = f"<b>{smallcaps('help')}</b>\n\nAll commands can be used with the following: / !"
+LABELS = {"nsfw": "ɴꜱꜰᴡ", "biolink": "ʙɪᴏʟɪɴᴋ"}
+HELP_HEADER = "<b>ʜєʟᴘ</b>\n\nᴀʟʟ ᴄᴏᴍᴍᴀɴᴅꜱ ᴄᴀɴ ʙє ᴜꜱєᴅ ᴡɪᴛʜ ᴛʜє ꜰᴏʟʟᴏᴡɪɴɢ: / !"
 
 
 def help_sections():
@@ -20,7 +28,7 @@ def help_sections():
 
 
 def help_text(section):
-    lines = [f"<b>{section}</b>", ""]
+    lines = [f"<b>{_sc(section)}</b>", ""]
     for name, desc in HELP[section]:
         lines.append(f"/{name} — {desc}" if " " not in name else f"{name} — {desc}")
     return "\n".join(lines)
@@ -28,9 +36,9 @@ def help_text(section):
 
 def help_markup():
     names = help_sections()
-    rows = [[sbtn(LABELS.get(s, s.title()), "primary", callback_data=f"help:{s}") for s in names[i:i + 2]]
+    rows = [[sbtn(LABELS.get(s, _sc(s)), "primary", callback_data=f"help:{s}") for s in names[i:i + 2]]
             for i in range(0, len(names), 2)]
-    rows.append([sbtn("close", "danger", callback_data="help:close")])
+    rows.append([sbtn("ᴄʟᴏꜱє", "danger", callback_data="help:close")])
     return Markup(rows)
 
 
@@ -53,14 +61,14 @@ async def help_cb(update, ctx):
     elif arg == "back":
         await _show(q, ctx, HELP_HEADER, help_markup())
     elif arg in HELP:
-        await _show(q, ctx, help_text(arg), Markup([[sbtn("Back", "primary", callback_data="help:back")]]))
+        await _show(q, ctx, help_text(arg), Markup([[sbtn("ʙᴀᴄᴋ", "primary", callback_data="help:back")]]))
 
 
 @command("help")
 async def cmd_help(update, ctx):
     if update.effective_chat.type != ChatType.PRIVATE:
-        kb = Markup([[sbtn("Help", "primary", url=f"https://t.me/{ctx.bot.username}?start=help")]])
-        return await reply(update, "Contact me in private for the full command list.", reply_markup=kb)
+        kb = Markup([[sbtn("ʜєʟᴘ", "primary", url=f"https://t.me/{ctx.bot.username}?start=help")]])
+        return await reply(update, "ᴄᴏɴᴛᴀᴄᴛ ᴍє ɪɴ ᴘʀɪᴠᴀᴛє ꜰᴏʀ ᴛʜє ꜰᴜʟʟ ᴄᴏᴍᴍᴀɴᴅ ʟɪꜱᴛ.", reply_markup=kb)
     await reply(update, HELP_HEADER, reply_markup=help_markup())
 
 
@@ -68,30 +76,30 @@ def start_content(ctx, user, custom):
     sc = smallcaps
     e = lambda s: emo(s, custom)
     bot = esc(ctx.bot.first_name or "Lisa")
-    text = (f"👋 <b>HEY ~ {mention(user.id, user.first_name)} / ‹3, I'M</b>\n"
+    text = (f"👋 <b>ʜєʏ ~ {mention(user.id, user.first_name)} / ‹3, ɪ'ᴍ</b>\n"
             f"<b>{bot}</b>\n\n"
-            f"{e('reports')} <b>BAN • MUTE • WARN • LOCK • FILTER</b>\n"
-            "<b>KEEP YOUR GROUP CLEAN &amp; SAFE 24/7.</b>\n\n"
+            f"{e('reports')} <b>ʙᴀɴ • ᴍᴜᴛє • ᴡᴀʀɴ • ʟᴏᴄᴋ • ꜰɪʟᴛєʀ</b>\n"
+            "<b>ᴋєєᴘ ʏᴏᴜʀ ɢʀᴏᴜᴘ ᴄʟєᴀɴ &amp; ꜱᴀꜰє 24/7.</b>\n\n"
             "<blockquote>"
-            f"{e('moderation')} <b>Moderation</b>: ban, mute, kick, warn\n"
-            f"{e('locks')} <b>Locks &amp; Filters</b>: 24 lock types, keyword filters\n"
-            f"{e('biolink')} <b>BioLink</b>: blocks users with a link in their bio\n"
-            f"{e('nsfw')} <b>NSFW</b>: removes adult text, images and stickers\n"
-            f"{e('welcome')} <b>Welcome</b>: text or media with buttons\n"
-            f"{e('notes')} <b>Notes &amp; Rules</b>: save once, share anytime\n"
-            f"{e('federation')} <b>Federations</b>: ban a user in many groups\n"
-            f"{e('reports')} <b>Reports</b>: call the admins with @admin"
+            f"{e('moderation')} <b>ᴍᴏᴅєʀᴀᴛɪᴏɴ</b>: ʙᴀɴ, ᴍᴜᴛє, ᴋɪᴄᴋ, ᴡᴀʀɴ\n"
+            f"{e('locks')} <b>ʟᴏᴄᴋꜱ &amp; ꜰɪʟᴛєʀꜱ</b>: 24 ʟᴏᴄᴋ ᴛʏᴘєꜱ, ᴋєʏᴡᴏʀᴅ ꜰɪʟᴛєʀꜱ\n"
+            f"{e('biolink')} <b>ʙɪᴏʟɪɴᴋ</b>: ʙʟᴏᴄᴋꜱ ᴜꜱєʀꜱ ᴡɪᴛʜ ᴀ ʟɪɴᴋ ɪɴ ᴛʜєɪʀ ʙɪᴏ\n"
+            f"{e('nsfw')} <b>ɴꜱꜰᴡ</b>: ʀємᴏᴠєꜱ ᴀᴅᴜʟᴛ ᴛєxᴛ, ɪᴍᴀɢєꜱ ᴀɴᴅ ꜱᴛɪᴄᴋєʀꜱ\n"
+            f"{e('welcome')} <b>ᴡєʟᴄᴏᴍє</b>: ᴛєxᴛ ᴏʀ ᴍєᴅɪᴀ ᴡɪᴛʜ ʙᴜᴛᴛᴏɴꜱ\n"
+            f"{e('notes')} <b>ɴᴏᴛєꜱ &amp; ʀᴜʟєꜱ</b>: ꜱᴀᴠє ᴏɴᴄє, ꜱʜᴀʀє ᴀɴʏᴛɪᴍє\n"
+            f"{e('federation')} <b>ꜰєᴅєʀᴀᴛɪᴏɴꜱ</b>: ʙᴀɴ ᴀ ᴜꜱєʀ ɪɴ ᴍᴀɴʏ ɢʀᴏᴜᴘꜱ\n"
+            f"{e('reports')} <b>ʀєᴘᴏʀᴛꜱ</b>: ᴄᴀʟʟ ᴛʜє ᴀᴅᴍɪɴꜱ ᴡɪᴛʜ @admin"
             "</blockquote>\n\n"
-            f"{e('spark')} <b>ADD ME TO YOUR GROUP &amp; GIVE ME DELETE MESSAGES &amp; RESTRICT MEMBERS RIGHTS.</b>")
+            f"{e('spark')} <b>ᴀᴅᴅ ᴍє ᴛᴏ ʏᴏᴜʀ ɢʀᴏᴜᴘ &amp; ɢɪᴠє ᴍє ᴅєʟєᴛє ᴍєꜱꜱᴀɢєꜱ &amp; ʀєꜱᴛʀɪᴄᴛ ᴍєᴍʙєʀꜱ ʀɪɢʜᴛꜱ.</b>")
     add = f"https://t.me/{ctx.bot.username}?startgroup=true&admin=delete_messages+restrict_members+pin_messages+invite_users"
     ic = lambda s: emo_icon(s, custom)
-    rows = [[sbtn("➕ ADD ME IN YOUR GROUP ➕", "success", url=add)]]
+    rows = [[sbtn("➕ ᴀᴅᴅ ᴍє ɪɴ ʏᴏᴜʀ ɢʀᴏᴜᴘ ➕", "success", url=add)]]
     row2 = []
     if OWNER_URL:
-        row2.append(sbtn("💬 OWNER", "primary", url=OWNER_URL))
-    row2.append(sbtn("💁 SUPPORT", "primary", url=SUPPORT_URL))
+        row2.append(sbtn("💬 ᴏᴡɴєʀ", "primary", url=OWNER_URL))
+    row2.append(sbtn("💁 ꜱᴜᴘᴘᴏʀᴛ", "primary", url=SUPPORT_URL))
     rows.append(row2)
-    rows.append([sbtn("📚 HELP AND COMMANDS", "success", callback_data="help:back")])
+    rows.append([sbtn("📚 ʜєʟᴘ ᴀɴᴅ ᴄᴏᴍᴍᴀɴᴅꜱ", "success", callback_data="help:back")])
     return text, Markup(rows)
 
 
@@ -99,7 +107,7 @@ def start_content(ctx, user, custom):
 async def cmd_start(update, ctx):
     user, chat = update.effective_user, update.effective_chat
     if chat.type != ChatType.PRIVATE:
-        return await reply(update, "I'm alive! Use /help in private to see what I can do.")
+        return await reply(update, "ɪ'ᴍ ᴀʟɪᴠє! ᴜꜱє /help ɪɴ ᴘʀɪᴠᴀᴛє ᴛᴏ ꜱєє ᴡʜᴀᴛ ɪ ᴄᴀɴ ᴅᴏ.")
     payload = ctx.args[0] if ctx.args else ""
     # Logger: every /start in private is reported, as many times as the user presses it
     uname = f"@{esc(user.username)}" if user.username else "—"
@@ -114,9 +122,9 @@ async def cmd_start(update, ctx):
         cid = payload[6:]
         rules = db.get(f"c:{cid}", "rules")
         if not rules:
-            return await reply(update, "This chat has no rules set yet.")
+            return await reply(update, "ᴛʜɪꜱ ᴄʜᴀᴛ ʜᴀꜱ ɴᴏ ʀᴜʟєꜱ ꜱєᴛ ʏєᴛ.")
         txt, kb = build_message(rules)
-        return await reply(update, "<b>Rules</b>\n\n" + txt, reply_markup=kb)
+        return await reply(update, "<b>ʀᴜʟєꜱ</b>\n\n" + txt, reply_markup=kb)
     custom = bool(emoji_ids())                           # premium emojis are set: try them first
     text, kb = start_content(ctx, user, custom)
     img = START_IMAGE
