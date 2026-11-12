@@ -13,15 +13,15 @@ bot_photo_cache = {}
 def build_text(user, chat, bot):
     # bot = telegram Bot (has first_name once initialised)
     return (
-        f"HEY ~ <b>{mention(user.id, user.first_name)}</b> 👋\n"
+        f"ʜєʏ ~ <b>{mention(user.id, user.first_name)}</b> 👋\n"
         f"━━━━━━━━━━━━━━━━━━\n\n"
-        f"THANKS FOR REQUESTING TO JOIN <b>{esc(chat.title)}</b>!\n\n"
-        f"🤖 I AM <b>{esc(bot.first_name or "Bot")}</b> — A GROUP MANAGEMENT BOT\n\n"
-        "<blockquote>🚫 Deletes messages with 18+ and abusive words\n"
-        "🛡 Restricts users who send banwords\n"
-        "👮 Admins are always excluded\n"
-        "⚡ 100% automatic, runs 24/7</blockquote>\n\n"
-        "SEND /start TO SEE MY MENU &amp; COMMANDS 📋"
+        f"ᴛʜᴀɴᴋꜱ ꜰᴏʀ ʀєǫᴜєꜱᴛɪɴɢ ᴛᴏ ᴊᴏɪɴ <b>{esc(chat.title)}</b>!\n\n"
+        f"🤖 ɪ ᴀᴍ <b>{esc(bot.first_name or "Bot")}</b> — ᴀ ɢʀᴏᴜᴘ ᴍᴀɴᴀɢєᴍєɴᴛ ʙᴏᴛ\n\n"
+        "<blockquote>🚫 ᴅєʟєᴛєꜱ ᴍєꜱꜱᴀɢєꜱ ᴡɪᴛʜ 18+ ᴀɴᴅ ᴀʙᴜꜱɪᴠє ᴡᴏʀᴅꜱ\n"
+        "🛡 ʀєꜱᴛʀɪᴄᴛꜱ ᴜꜱєʀꜱ ᴡʜᴏ ꜱєɴᴅ ʙᴀɴᴡᴏʀᴅꜱ\n"
+        "👮 ᴀᴅᴍɪɴꜱ ᴀʀє ᴀʟᴡᴀʏꜱ єxᴄʟᴜᴅєᴅ\n"
+        "⚡ 100% ᴀᴜᴛᴏᴍᴀᴛɪᴄ, ʀᴜɴꜱ 24/7</blockquote>\n\n"
+        "ꜱєɴᴅ /start ᴛᴏ ꜱєє ᴍʏ ᴍєɴᴜ &amp; ᴄᴏᴍᴍᴀɴᴅꜱ 📋"
     )
 
 
@@ -54,8 +54,8 @@ async def on_join_request(update, ctx):
         return
     bot = ctx.bot
     kb = Markup([
-        [sbtn("Add me to a group", "primary", url=f"https://t.me/{bot.username}?startgroup=true&admin=delete_messages+restrict_members+pin_messages+invite_users")],
-        [sbtn("Support", "success", url=SUPPORT_URL), sbtn("Updates", "success", url=UPDATES_URL)],
+        [sbtn("ᴀᴅᴅ ᴍє ᴛᴏ ᴀ ɢʀᴏᴜᴘ", "primary", url=f"https://t.me/{bot.username}?startgroup=true&admin=delete_messages+restrict_members+pin_messages+invite_users")],
+        [sbtn("ꜱᴜᴘᴘᴏʀᴛ", "success", url=SUPPORT_URL), sbtn("ᴜᴘᴅᴀᴛєꜱ", "success", url=UPDATES_URL)],
     ])
     text = build_text(user, chat, bot)
 
