@@ -4,6 +4,10 @@ from telegram.constants import ChatType
 
 import db
 from config import START_IMAGE, SUPPORT_URL
+try:
+    from config import UPDATE_URL                         # link of the updates channel (add it in config.py)
+except ImportError:
+    UPDATE_URL = ""
 from core import (HELP, build_message, callback, command, emo, emo_icon, emoji_ids, esc, log, mention, reply, sbtn,
                   send_log, smallcaps, user_photo)
 
@@ -96,7 +100,11 @@ def start_content(ctx, user, custom):
     add = f"https://t.me/{ctx.bot.username}?startgroup=true&admin=delete_messages+restrict_members+pin_messages+invite_users"
     ic = lambda s: emo_icon(s, custom)
     rows = [[sbtn("➕ ᴀᴅᴅ ᴍє ɪɴ ʏᴏᴜʀ ɢʀᴏᴜᴘ ➕", "success", url=add)]]
-    rows.append([sbtn("💁 ꜱᴜᴘᴘᴏʀᴛ", "primary", url=SUPPORT_URL)])
+    row2 = []
+    if UPDATE_URL:
+        row2.append(sbtn("📢 ᴜᴘᴅᴀᴛє", "primary", url=UPDATE_URL))
+    row2.append(sbtn("💁 ꜱᴜᴘᴘᴏʀᴛ", "primary", url=SUPPORT_URL))
+    rows.append(row2)
     rows.append([sbtn("📚 ʜєʟᴘ ᴀɴᴅ ᴄᴏᴍᴍᴀɴᴅꜱ", "success", callback_data="help:back")])
     return text, Markup(rows)
 
