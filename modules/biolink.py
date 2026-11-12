@@ -20,12 +20,12 @@ from modules.guard import bio_card, protect_card, send_cards
 ACTIONS = ("mute", "ban", "delete")
 
 register_help("biolink", [
-    ("biolink", "Show or toggle the bio-link filter: /biolink on|off. A user with a link or @username in their bio is warned (3 times by default), then muted"),
-    ("biolinkaction", "What happens when the warnings run out: /biolinkaction mute|ban|delete (delete = only remove messages, no warnings)"),
-    ("biolinklimit", "Number of warnings before the action: /biolinklimit &lt;1-10&gt; (default 3)"),
-    ("biolinkallow", "Exempt a user from the filter (reply or user id / @username)"),
-    ("biolinkunallow", "Remove a user's exemption"),
-    ("biolinkallowed", "List the exempted users"),
+    ("biolink", "ꜱʜᴏᴡ ᴏʀ ᴛᴏɢɢʟє ᴛʜє ʙɪᴏ-ʟɪɴᴋ ꜰɪʟᴛєʀ: /biolink on|off. ᴀ ᴜꜱєʀ ᴡɪᴛʜ ᴀ ʟɪɴᴋ ᴏʀ @ᴜꜱєʀɴᴀᴍє ɪɴ ᴛʜєɪʀ ʙɪᴏ ɪꜱ ᴡᴀʀɴєᴅ (3 ᴛɪᴍєꜱ ʙʏ ᴅєꜰᴀᴜʟᴛ), ᴛʜєɴ ᴍᴜᴛєᴅ"),
+    ("biolinkaction", "ᴡʜᴀᴛ ʜᴀᴘᴘєɴꜱ ᴡʜєɴ ᴛʜє ᴡᴀʀɴɪɴɢꜱ ʀᴜɴ ᴏᴜᴛ: /biolinkaction mute|ban|delete (ᴅєʟєᴛє = ᴏɴʟʏ ʀємᴏᴠє ᴍєꜱꜱᴀɢєꜱ, ɴᴏ ᴡᴀʀɴɪɴɢꜱ)"),
+    ("biolinklimit", "ɴᴜᴍʙєʀ ᴏꜰ ᴡᴀʀɴɪɴɢꜱ ʙєꜰᴏʀє ᴛʜє ᴀᴄᴛɪᴏɴ: /biolinklimit &lt;1-10&gt; (ᴅєꜰᴀᴜʟᴛ 3)"),
+    ("biolinkallow", "єxєᴍᴘᴛ ᴀ ᴜꜱєʀ ꜰʀᴏᴍ ᴛʜє ꜰɪʟᴛєʀ (ʀєᴘʟʏ ᴏʀ ᴜꜱєʀ ɪᴅ / @ᴜꜱєʀɴᴀᴍє)"),
+    ("biolinkunallow", "ʀємᴏᴠє ᴀ ᴜꜱєʀ'ꜱ єxєᴍᴘᴛɪᴏɴ"),
+    ("biolinkallowed", "ʟɪꜱᴛ ᴛʜє єxєᴍᴘᴛєᴅ ᴜꜱєʀꜱ"),
 ])
 
 BIO_TTL = 600   # seconds a clean bio is cached
@@ -86,13 +86,13 @@ async def cmd_biolink(update, ctx):
     cfg = get_cfg(chat.id)
     if ctx.args and ctx.args[0].lower() in ("on", "off", "yes", "no"):
         if not await is_admin(chat, update.effective_user.id, ctx):
-            return await reply(update, "Admins only.")
+            return await reply(update, "ᴀᴅᴍɪɴꜱ ᴏɴʟʏ.")
         cfg["on"] = ctx.args[0].lower() in ("on", "yes")
         save_cfg(chat.id, cfg)
-        return await reply(update, f"Bio-link filter turned {'on' if cfg['on'] else 'off'}.")
-    await reply(update, f"<b>Bio-link filter</b> in {esc(chat.title)}: <b>{'on' if cfg['on'] else 'off'}</b>\n"
-                        f"Warnings before action: {cfg['limit']}\nThen: {cfg['action']}\nExempted users: {len(cfg['allow'])}\n\n"
-                        "Change with /biolink on|off, /biolinklimit and /biolinkaction mute|ban|delete.")
+        return await reply(update, f"ʙɪᴏ-ʟɪɴᴋ ꜰɪʟᴛєʀ ᴛᴜʀɴєᴅ {'ᴏɴ' if cfg['on'] else 'ᴏꜰꜰ'}.")
+    await reply(update, f"<b>ʙɪᴏ-ʟɪɴᴋ ꜰɪʟᴛєʀ</b> ɪɴ {esc(chat.title)}: <b>{'ᴏɴ' if cfg['on'] else 'ᴏꜰꜰ'}</b>\n"
+                        f"ᴡᴀʀɴɪɴɢꜱ ʙєꜰᴏʀє ᴀᴄᴛɪᴏɴ: {cfg['limit']}\nᴛʜєɴ: {cfg['action']}\nєxєᴍᴘᴛєᴅ ᴜꜱєʀꜱ: {len(cfg['allow'])}\n\n"
+                        "ᴄʜᴀɴɢє ᴡɪᴛʜ /biolink on|off, /biolinklimit ᴀɴᴅ /biolinkaction mute|ban|delete.")
 
 
 @command("biolinkaction")
@@ -101,11 +101,11 @@ async def cmd_biolinkaction(update, ctx):
     if not chat:
         return
     if not ctx.args or ctx.args[0].lower() not in ACTIONS:
-        return await reply(update, "Usage: /biolinkaction " + "|".join(ACTIONS))
+        return await reply(update, "ᴜꜱᴀɢє: /biolinkaction " + "|".join(ACTIONS))
     cfg = get_cfg(chat.id)
     cfg["action"] = ctx.args[0].lower()
     save_cfg(chat.id, cfg)
-    await reply(update, f"Bio-link action set to {cfg['action']}.")
+    await reply(update, f"ʙɪᴏ-ʟɪɴᴋ ᴀᴄᴛɪᴏɴ ꜱєᴛ ᴛᴏ {cfg['action']}.")
 
 
 @command("biolinklimit")
@@ -114,11 +114,11 @@ async def cmd_biolinklimit(update, ctx):
     if not chat:
         return
     if not ctx.args or not ctx.args[0].isdigit() or not 1 <= int(ctx.args[0]) <= 10:
-        return await reply(update, "Usage: /biolinklimit &lt;1-10&gt;")
+        return await reply(update, "ᴜꜱᴀɢє: /biolinklimit &lt;1-10&gt;")
     cfg = get_cfg(chat.id)
     cfg["limit"] = int(ctx.args[0])
     save_cfg(chat.id, cfg)
-    await reply(update, f"Users get {cfg['limit']} warnings before the action.")
+    await reply(update, f"ᴜꜱєʀꜱ ɢєᴛ {cfg['limit']} ᴡᴀʀɴɪɴɢꜱ ʙєꜰᴏʀє ᴛʜє ᴀᴄᴛɪᴏɴ.")
 
 
 @command("biolinkallow")
@@ -132,7 +132,7 @@ async def cmd_biolinkallow(update, ctx):
         if r[0] not in cfg["allow"]:
             cfg["allow"].append(r[0])
         save_cfg(chat.id, cfg)
-        await reply(update, f"{mention(r[0], r[1])} is exempt from the bio-link filter.")
+        await reply(update, f"{mention(r[0], r[1])} ɪꜱ єxєᴍᴘᴛ ꜰʀᴏᴍ ᴛʜє ʙɪᴏ-ʟɪɴᴋ ꜰɪʟᴛєʀ.")
 
 
 @command("biolinkunallow")
@@ -145,7 +145,7 @@ async def cmd_biolinkunallow(update, ctx):
         cfg = get_cfg(chat.id)
         cfg["allow"] = [u for u in cfg["allow"] if u != r[0]]
         save_cfg(chat.id, cfg)
-        await reply(update, f"{mention(r[0], r[1])} is no longer exempt.")
+        await reply(update, f"{mention(r[0], r[1])} ɪꜱ ɴᴏ ʟᴏɴɢєʀ єxєᴍᴘᴛ.")
 
 
 @command("biolinkallowed")
@@ -154,12 +154,12 @@ async def cmd_biolinkallowed(update, ctx):
     if not chat:
         return
     allow = get_cfg(chat.id)["allow"]
-    await reply(update, "<b>Exempt from the bio-link filter</b>\n\n" + "\n".join(f"• {mention(u, u)}" for u in allow)
-                if allow else "Nobody is exempt.")
+    await reply(update, "<b>єxєᴍᴘᴛ ꜰʀᴏᴍ ᴛʜє ʙɪᴏ-ʟɪɴᴋ ꜰɪʟᴛєʀ</b>\n\n" + "\n".join(f"• {mention(u, u)}" for u in allow)
+                if allow else "ɴᴏʙᴏᴅʏ ɪꜱ єxєᴍᴘᴛ.")
 
 
 def _buttons(extra=None):
-    rows = [[gbtn("📢 Updates", url=UPDATES_URL), gbtn("💬 Support", url=SUPPORT_URL)]]
+    rows = [[gbtn("📢 ᴜᴘᴅᴀᴛєꜱ", url=UPDATES_URL), gbtn("💬 ꜱᴜᴘᴘᴏʀᴛ", url=SUPPORT_URL)]]
     if extra:
         rows.insert(0, [extra])
     return Markup(rows)
@@ -198,11 +198,11 @@ async def biolink_watcher(update, ctx):
     muted = False
     if action == "delete":
         db.put(f"bw:{chat.id}", user.id, n)
-        result, strike = "✅ <b>Only the message was removed.</b>", str(n)
+        result, strike = "✅ <b>ᴏɴʟʏ ᴛʜє ᴍєꜱꜱᴀɢє ᴡᴀꜱ ʀємᴏᴠєᴅ.</b>", str(n)
     elif not reached:
         db.put(f"bw:{chat.id}", user.id, n)
-        result = (f"⚠️ <b>Warning {n}/{limit}</b> — you will be "
-                  f"{'muted' if action == 'mute' else 'banned'} at {limit}/{limit}!")
+        result = (f"⚠️ <b>ᴡᴀʀɴɪɴɢ {n}/{limit}</b> — ʏᴏᴜ ᴡɪʟʟ ʙє "
+                  f"{'ᴍᴜᴛєᴅ' if action == 'mute' else 'ʙᴀɴɴєᴅ'} ᴀᴛ {limit}/{limit}!")
         strike = f"{n}/{limit}"
     else:
         db.delete(f"bw:{chat.id}", user.id)
@@ -210,13 +210,13 @@ async def biolink_watcher(update, ctx):
         try:
             if action == "ban":
                 await ctx.bot.ban_chat_member(chat.id, user.id)
-                result = "🚫 <b>User Has Been Banned!</b>"
+                result = "🚫 <b>ᴜꜱєʀ ʜᴀꜱ ʙєєɴ ʙᴀɴɴєᴅ!</b>"
             else:
                 await ctx.bot.restrict_chat_member(chat.id, user.id, ChatPermissions(can_send_messages=False))
-                result, muted = "🔇 <b>User Has Been Muted!</b>", True
+                result, muted = "🔇 <b>ᴜꜱєʀ ʜᴀꜱ ʙєєɴ ᴍᴜᴛєᴅ!</b>", True
         except Exception:
             log.exception("biolink action failed in %s", chat.id)
-            result = "⚠️ I need the right to delete messages and restrict / ban members."
+            result = "⚠️ ɪ ɴєєᴅ ᴛʜє ʀɪɢʜᴛ ᴛᴏ ᴅєʟєᴛє ᴍєꜱꜱᴀɢєꜱ ᴀɴᴅ ʀєꜱᴛʀɪᴄᴛ / ʙᴀɴ ᴍєᴍʙєʀꜱ."
     link = bio_match(bio)
     await send_cards(ctx, chat, user, "bio", bio_card(user, link, n, result), protect_card(user, "bio", link, strike),
                      muted=muted)
@@ -229,15 +229,15 @@ async def bio_unmute_cb(update, ctx):
     _, cid, uid = q.data.split(":")
     cid, uid = int(cid), int(uid)
     if q.from_user.id != uid:
-        return await q.answer("This button is only for the muted user.", show_alert=True)
+        return await q.answer("ᴛʜɪꜱ ʙᴜᴛᴛᴏɴ ɪꜱ ᴏɴʟʏ ꜰᴏʀ ᴛʜє ᴍᴜᴛєᴅ ᴜꜱєʀ.", show_alert=True)
     _BIO.pop(uid, None)                                   # force a fresh bio lookup
     if has_link(await get_bio(ctx, uid)):
-        return await q.answer("Your bio still has a link or @username. Remove it first, then tap again.", show_alert=True)
+        return await q.answer("ʏᴏᴜʀ ʙɪᴏ ꜱᴛɪʟʟ ʜᴀꜱ ᴀ ʟɪɴᴋ ᴏʀ @ᴜꜱєʀɴᴀᴍє. ʀємᴏᴠє ɪᴛ ꜰɪʀꜱᴛ, ᴛʜєɴ ᴛᴀᴘ ᴀɢᴀɪɴ.", show_alert=True)
     try:
         await ctx.bot.restrict_chat_member(cid, uid, ChatPermissions(**FULL))
     except Exception:
-        return await q.answer("I couldn't unmute you. Ask an admin.", show_alert=True)
+        return await q.answer("ɪ ᴄᴏᴜʟᴅɴ'ᴛ ᴜɴᴍᴜᴛє ʏᴏᴜ. ᴀꜱᴋ ᴀɴ ᴀᴅᴍɪɴ.", show_alert=True)
     db.delete(f"bw:{cid}", uid)
-    await q.answer("Unmuted!")
-    await q.message.edit_text(f"✅ {mention(uid, q.from_user.first_name)} removed the bio link and was unmuted.",
+    await q.answer("ᴜɴᴍᴜᴛєᴅ!")
+    await q.message.edit_text(f"✅ {mention(uid, q.from_user.first_name)} ʀємᴏᴠєᴅ ᴛʜє ʙɪᴏ ʟɪɴᴋ ᴀɴᴅ ᴡᴀꜱ ᴜɴᴍᴜᴛєᴅ.",
                               reply_markup=_buttons())
