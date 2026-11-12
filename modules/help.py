@@ -3,11 +3,7 @@ from telegram import InlineKeyboardButton as Btn, InlineKeyboardMarkup as Markup
 from telegram.constants import ChatType
 
 import db
-from config import START_IMAGE, SUPPORT_URL
-try:
-    from config import UPDATE_URL                         # link of the updates channel (add it in config.py)
-except ImportError:
-    UPDATE_URL = ""
+from config import START_IMAGE, SUPPORT_URL, UPDATES_URL
 from core import (HELP, build_message, callback, command, emo, emo_icon, emoji_ids, esc, log, mention, reply, sbtn,
                   send_log, smallcaps, user_photo)
 
@@ -101,8 +97,8 @@ def start_content(ctx, user, custom):
     ic = lambda s: emo_icon(s, custom)
     rows = [[sbtn("➕ ᴀᴅᴅ ᴍє ɪɴ ʏᴏᴜʀ ɢʀᴏᴜᴘ ➕", "success", url=add)]]
     row2 = []
-    if UPDATE_URL:
-        row2.append(sbtn("📢 ᴜᴘᴅᴀᴛє", "primary", url=UPDATE_URL))
+    if UPDATES_URL:
+        row2.append(sbtn("📢 ᴜᴘᴅᴀᴛє", "primary", url=UPDATES_URL))
     row2.append(sbtn("💁 ꜱᴜᴘᴘᴏʀᴛ", "primary", url=SUPPORT_URL))
     rows.append(row2)
     rows.append([sbtn("📚 ʜєʟᴘ ᴀɴᴅ ᴄᴏᴍᴍᴀɴᴅꜱ", "success", callback_data="help:back")])
