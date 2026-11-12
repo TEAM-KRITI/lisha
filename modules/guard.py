@@ -11,8 +11,15 @@ FULL = dict(can_send_messages=True, can_send_polls=True, can_send_other_messages
             can_send_videos=True, can_send_video_notes=True, can_send_voice_notes=True)
 
 # kind -> (settings scope, counter scope, icon, label)
-KINDS = {"bio": ("biolink", "bw", "🪪", "Bio"), "nsfw": ("nsfw", "nw", "🔞", "NSFW")}
+KINDS = {"bio": ("biolink", "bw", "🪪", "ʙɪᴏ"), "nsfw": ("nsfw", "nw", "🔞", "ɴꜱꜰᴡ")}
 TEMP_SECONDS = 60          # every card is deleted again after this many seconds
+
+# Button labels. guard_buttons() reads them back from the message, so they live in one place.
+BTN_UNMUTE = "🔊 ᴜɴᴍᴜᴛє"
+BTN_UNMUTED = "✅ ᴜɴᴍᴜᴛєᴅ"
+BTN_WHITELISTED = "✅ ᴡʜɪᴛєʟɪꜱᴛєᴅ"
+BTN_WHITELIST = "✅ ᴡʜɪᴛєʟɪꜱᴛ ᴛʜɪꜱ ᴜꜱєʀ"
+BTN_ADD = "➕ ᴀᴅᴅ ᴍє"
 
 
 def _btn(text, style=None, **kw):
@@ -30,44 +37,44 @@ def buttons(bot, kind, uid, muted=False, unmuted=False, whitelisted=False):
            "&admin=delete_messages+restrict_members+pin_messages+invite_users")
     top = []
     if muted:
-        top.append(_btn("🔊 Unmute", "danger", callback_data=f"gu:um:{kind}:{uid}"))
+        top.append(_btn(BTN_UNMUTE, "danger", callback_data=f"gu:um:{kind}:{uid}"))
     elif unmuted:
-        top.append(_btn("✅ Unmuted", callback_data="gu:noop"))
-    top.append(_btn("➕ Add Me", "success", url=add))
-    last = (_btn("✅ Whitelisted", callback_data="gu:noop") if whitelisted
-            else _btn("✅ Whitelist This User", "primary", callback_data=f"gu:wl:{kind}:{uid}"))
+        top.append(_btn(BTN_UNMUTED, callback_data="gu:noop"))
+    top.append(_btn(BTN_ADD, "success", url=add))
+    last = (_btn(BTN_WHITELISTED, callback_data="gu:noop") if whitelisted
+            else _btn(BTN_WHITELIST, "primary", callback_data=f"gu:wl:{kind}:{uid}"))
     return Markup([top, [last]])
 
 
 def bio_card(user, link, n, result):
-    return ("<blockquote>🪪 <b>Bio Link Detected!</b>\n"
-            "🗑 <b>Message Deleted</b> — Link Found in Bio.\n"
-            "🛡 <b>Remove The Bio Link Or Get Whitelisted!</b>\n\n"
-            f"👤 <b>User:</b> {mention(user.id, user.first_name)}\n"
-            f"🪪 <b>Bio Link:</b> {esc(link)}\n"
-            f"💀 <b>Warnings:</b> {n}\n"
+    return ("<blockquote>🪪 <b>ʙɪᴏ ʟɪɴᴋ ᴅєᴛєᴄᴛєᴅ!</b>\n"
+            "🗑 <b>ᴍєꜱꜱᴀɢє ᴅєʟєᴛєᴅ</b> — ʟɪɴᴋ ꜰᴏᴜɴᴅ ɪɴ ʙɪᴏ.\n"
+            "🛡 <b>ʀємᴏᴠє ᴛʜє ʙɪᴏ ʟɪɴᴋ ᴏʀ ɢєᴛ ᴡʜɪᴛєʟɪꜱᴛєᴅ!</b>\n\n"
+            f"👤 <b>ᴜꜱєʀ:</b> {mention(user.id, user.first_name)}\n"
+            f"🪪 <b>ʙɪᴏ ʟɪɴᴋ:</b> {esc(link)}\n"
+            f"💀 <b>ᴡᴀʀɴɪɴɢꜱ:</b> {n}\n"
             f"{result}\n\n{footer()}</blockquote>")
 
 
 def nsfw_card(user, what, n, result=""):
-    return ("<blockquote>🔞 <b>NSFW Detected!</b>\n"
-            "🗑 <b>Message Deleted</b> — Adult Content Found.\n"
-            "🛡 <b>Keep The Group Clean Or Get Whitelisted!</b>\n\n"
-            f"👤 <b>User:</b> {mention(user.id, user.first_name)}\n"
-            f"🔞 <b>Detected:</b> {esc(what)}\n"
-            f"💀 <b>Warnings:</b> {n}\n"
+    return ("<blockquote>🔞 <b>ɴꜱꜰᴡ ᴅєᴛєᴄᴛєᴅ!</b>\n"
+            "🗑 <b>ᴍєꜱꜱᴀɢє ᴅєʟєᴛєᴅ</b> — ᴀᴅᴜʟᴛ ᴄᴏɴᴛєɴᴛ ꜰᴏᴜɴᴅ.\n"
+            "🛡 <b>ᴋєєᴘ ᴛʜє ɢʀᴏᴜᴘ ᴄʟєᴀɴ ᴏʀ ɢєᴛ ᴡʜɪᴛєʟɪꜱᴛєᴅ!</b>\n\n"
+            f"👤 <b>ᴜꜱєʀ:</b> {mention(user.id, user.first_name)}\n"
+            f"🔞 <b>ᴅєᴛєᴄᴛєᴅ:</b> {esc(what)}\n"
+            f"💀 <b>ᴡᴀʀɴɪɴɢꜱ:</b> {n}\n"
             + (f"{result}\n" if result else "") + f"\n{footer()}</blockquote>")
 
 
 def protect_card(user, kind, match, strike):
     _, _, icon, label = KINDS[kind]
-    return ("<blockquote>🛡 <b>Protect</b>\n"
-            f"<b>User:</b> {mention(user.id, user.first_name)} (<code>{user.id}</code>)\n"
-            f"<b>Type:</b> {icon} {label}\n"
-            f"<b>Match:</b> {esc(match)}\n"
-            f"<b>Strike:</b> {strike}\n"
-            "<b>Status:</b> ✅ Protection Active\n"
-            f"<b>Time:</b> {fmt_time(now())}</blockquote>")
+    return ("<blockquote>🛡 <b>ᴘʀᴏᴛєᴄᴛ</b>\n"
+            f"<b>ᴜꜱєʀ:</b> {mention(user.id, user.first_name)} (<code>{user.id}</code>)\n"
+            f"<b>ᴛʏᴘє:</b> {icon} {label}\n"
+            f"<b>ᴍᴀᴛᴄʜ:</b> {esc(match)}\n"
+            f"<b>ꜱᴛʀɪᴋє:</b> {strike}\n"
+            "<b>ꜱᴛᴀᴛᴜꜱ:</b> ✅ ᴘʀᴏᴛєᴄᴛɪᴏɴ ᴀᴄᴛɪᴠє\n"
+            f"<b>ᴛɪᴍє:</b> {fmt_time(now())}</blockquote>")
 
 
 async def send_cards(ctx, chat, user, kind, card, protect, muted=False):
@@ -97,19 +104,19 @@ async def guard_buttons(update, ctx):
         return await q.answer()
     chat = q.message.chat
     if not await is_admin(chat, q.from_user.id, ctx):
-        return await q.answer("Only admins can use this button.", show_alert=True)
+        return await q.answer("ᴏɴʟʏ ᴀᴅᴍɪɴꜱ ᴄᴀɴ ᴜꜱє ᴛʜɪꜱ ʙᴜᴛᴛᴏɴ.", show_alert=True)
     kind, uid = parts[2], int(parts[3])
     if kind not in KINDS:
         return await q.answer()
     scope, counter = KINDS[kind][0], KINDS[kind][1]
     labels = [b.text for row in q.message.reply_markup.inline_keyboard for b in row]
-    was_muted, was_whitelisted = "🔊 Unmute" in labels, "✅ Whitelisted" in labels
+    was_muted, was_whitelisted = BTN_UNMUTE in labels, BTN_WHITELISTED in labels
     if parts[1] == "um":
         try:
             await _restore(ctx, chat.id, uid)
         except Exception:
-            return await q.answer("I couldn't unmute. Check my restrict-members right.", show_alert=True)
-        await q.answer("Unmuted!")
+            return await q.answer("ɪ ᴄᴏᴜʟᴅɴ'ᴛ ᴜɴᴍᴜᴛє. ᴄʜєᴄᴋ ᴍʏ ʀєꜱᴛʀɪᴄᴛ-ᴍєᴍʙєʀꜱ ʀɪɢʜᴛ.", show_alert=True)
+        await q.answer("ᴜɴᴍᴜᴛєᴅ!")
         kb = buttons(ctx.bot, kind, uid, unmuted=True, whitelisted=was_whitelisted)
     else:                                                # wl = whitelist
         cfg = db.get(f"c:{chat.id}", scope, {})
@@ -123,8 +130,8 @@ async def guard_buttons(update, ctx):
                 await _restore(ctx, chat.id, uid)
             except Exception:
                 log.warning("whitelist: could not unmute %s in %s", uid, chat.id)
-        await q.answer("Whitelisted!")
-        kb = buttons(ctx.bot, kind, uid, unmuted=was_muted or "✅ Unmuted" in labels, whitelisted=True)
+        await q.answer("ᴡʜɪᴛєʟɪꜱᴛєᴅ!")
+        kb = buttons(ctx.bot, kind, uid, unmuted=was_muted or BTN_UNMUTED in labels, whitelisted=True)
     try:
         await q.edit_message_reply_markup(kb)
     except Exception:
