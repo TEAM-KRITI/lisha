@@ -1,4 +1,4 @@
-"""Notes: /save, /get, /notes, /clear and #name."""
+"""Notes: /save, /get, /notes, /clear, #name and plain name (works like a filter)."""
 import re
 
 import db
@@ -6,7 +6,7 @@ from core import args_text, build_message, command, fill_for, plain_text, regist
 
 register_help('notes', [
     ('clear', 'Delete a note: /clear &lt;name&gt;'),
-    ('get', 'Show a saved note (or use #name)'),
+    ('get', 'Show a saved note (or use #name, or just write the name)'),
     ('notes', 'List the notes saved in this chat'),
     ('save', 'Save a note: /save &lt;name&gt; &lt;text&gt; (or reply to a message)'),
 ])
@@ -29,7 +29,7 @@ async def cmd_save(update, ctx):
     if not name or not body:
         return await reply(update, "Usage: /save &lt;name&gt; &lt;text&gt;  (or reply to a message)")
     db.put(f"n:{chat.id}", name.lower().lstrip("#"), body)
-    await reply(update, f"Saved note <code>{esc(name)}</code>. Get it with /get {esc(name)} or #{esc(name)}")
+    await reply(update, f"Saved note <code>{esc(name)}</code>. Get it with /get {esc(name)}, #{esc(name)} or just write <code>{esc(name)}</code>")
 
 
 @command("get")
@@ -52,7 +52,7 @@ async def cmd_notes(update, ctx):
     names = sorted(db.items(f"n:{chat.id}"))
     if not names:
         return await reply(update, "No notes saved in this chat.")
-    await reply(update, f"<b>Notes in {esc(chat.title)}</b>\n\n" + "\n".join(f"• <code>#{esc(n)}</code>" for n in names))
+    await reply(update, f"<b>Notes in {esc(chat.title)}</b>\n\n" + "\n".join(f"• <code>{esc(n)}</code>" for n in names))
 
 
 @command("clear")
@@ -69,9 +69,20 @@ async def cmd_clear(update, ctx):
 async def note_watcher(update, ctx):
     chat = update.effective_chat
     text = plain_text(update.effective_message)
+    if not text or text.startswith("/"):
+        return
+    # #name: explicit trigger
     m = re.match(r"^#(\w+)", text)
     if m:
         body = db.get(f"n:{chat.id}", m.group(1).lower())
         if body is not None:
             await send_note(update, m.group(1), body)
             return True
+    # plain name: like a filter, the note is sent when its name appears as a whole word in the message
+    low = text.lower()
+    for name in sorted(db.items(f"n:{chat.id}"), key=len, reverse=True):
+        if re.search(rf"(?<!\w){re.escape(name)}(?!\w)", low):
+            body = db.get(f"n:{chat.id}", name)
+            if body is not None:
+                await send_note(update, name, body)
+                return True
