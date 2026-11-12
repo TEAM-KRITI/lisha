@@ -61,9 +61,9 @@ async def log_new_chat(ctx, chat, user, ev_from=None):
     if chat.type == ChatType.PRIVATE:
         await send_log(
             ctx.bot,
-            f"👤 <b>New user</b>\n"
+            f"👤 <b>ɴєᴡ ᴜꜱєʀ</b>\n"
             f"{mention(user.id, user.first_name)}\n"
-            f"ID: <code>{user.id}</code>",
+            f"ɪᴅ: <code>{user.id}</code>",
         )
         return
 
@@ -73,19 +73,19 @@ async def log_new_chat(ctx, chat, user, ev_from=None):
         members = "—"
 
     link = await chat_link(ctx.bot, chat)
-    uname = f"@{esc(chat.username)}" if chat.username else "ɴᴏɴᴇ"
+    uname = f"@{esc(chat.username)}" if chat.username else "ɴᴏɴє"
     line = "◉" + "─" * 16 + "◉"
 
     text = (
         f"<b>#BOT_ADDED_NEW_GROUP</b>\n\n{line}\n\n"
-        f"◎ <b>CHAT NAME</b> ▸ {esc(chat.title)}\n"
-        f"◎ <b>CHAT ID</b> ▸ <code>{chat.id}</code>\n"
-        f"◎ <b>CHAT USERNAME</b> ▸ {uname}\n"
-        f"◎ <b>CHAT LINK</b> ▸ "
-        + (f'<a href="{esc(link)}">CLICK</a>' if link else "ɴᴏɴᴇ")
+        f"◎ <b>ᴄʜᴀᴛ ɴᴀᴍє</b> ▸ {esc(chat.title)}\n"
+        f"◎ <b>ᴄʜᴀᴛ ɪᴅ</b> ▸ <code>{chat.id}</code>\n"
+        f"◎ <b>ᴄʜᴀᴛ ᴜꜱєʀɴᴀᴍє</b> ▸ {uname}\n"
+        f"◎ <b>ᴄʜᴀᴛ ʟɪɴᴋ</b> ▸ "
+        + (f'<a href="{esc(link)}">ᴄʟɪᴄᴋ</a>' if link else "ɴᴏɴє")
         + "\n"
-        f"◎ <b>GROUP MEMBERS</b> ▸ {members}\n"
-        f"◎ <b>ADDED BY</b> ▸ {mention(ev_from.id, ev_from.first_name)}\n\n"
+        f"◎ <b>ɢʀᴏᴜᴘ ᴍєᴍʙєʀꜱ</b> ▸ {members}\n"
+        f"◎ <b>ᴀᴅᴅєᴅ ʙʏ</b> ▸ {mention(ev_from.id, ev_from.first_name)}\n\n"
         f"{line}"
     )
 
@@ -117,10 +117,10 @@ async def on_my_chat_member(update, ctx):
         if chat.type != ChatType.PRIVATE:
             await send_log(
                 ctx.bot,
-                f"➖ <b>Removed from group</b>\n"
+                f"➖ <b>ʀємᴏᴠєᴅ ꜰʀᴏᴍ ɢʀᴏᴜᴘ</b>\n"
                 f"{esc(chat.title)}\n"
-                f"ID: <code>{chat.id}</code>\n"
-                f"By: {mention(ev.from_user.id, ev.from_user.first_name)}",
+                f"ɪᴅ: <code>{chat.id}</code>\n"
+                f"ʙʏ: {mention(ev.from_user.id, ev.from_user.first_name)}",
             )
 
     elif old in ("left", "kicked") and new in ("member", "administrator"):
@@ -179,26 +179,26 @@ async def post_init(app):
 
     await send_log(
         app.bot,
-        "✅ <b>BOT STARTED</b>\n"
+        "✅ <b>ʙᴏᴛ ꜱᴛᴀʀᴛєᴅ</b>\n"
         "━━━━━━━━━━━━━━━━━━\n"
-        f"🤖 <b>Bot:</b> {esc(me.full_name)} (@{esc(me.username)})\n"
-        f"🆔 <b>Bot ID:</b> <code>{me.id}</code>\n"
-        f"🔢 <b>Start count:</b> #{n}\n"
-        f"🕒 <b>Time:</b> {fmt_time(now())}\n"
+        f"🤖 <b>ʙᴏᴛ:</b> {esc(me.full_name)} (@{esc(me.username)})\n"
+        f"🆔 <b>ʙᴏᴛ ɪᴅ:</b> <code>{me.id}</code>\n"
+        f"🔢 <b>ꜱᴛᴀʀᴛ ᴄᴏᴜɴᴛ:</b> #{n}\n"
+        f"🕒 <b>ᴛɪᴍє:</b> {fmt_time(now())}\n"
         "━━━━━━━━━━━━━━━━━━\n"
-        f"⚙️ <b>Commands:</b> {len(COMMANDS)}\n"
-        f"📢 <b>Broadcast:</b> {'Registered ✅' if broadcast_registered else 'Missing ❌'}\n"
-        f"👀 <b>Watchers:</b> {len(core.WATCHERS)}\n"
-        f"👤 <b>Users:</b> {users}\n"
-        f"👥 <b>Groups:</b> {groups}\n"
+        f"⚙️ <b>ᴄᴏᴍᴍᴀɴᴅꜱ:</b> {len(COMMANDS)}\n"
+        f"📢 <b>ʙʀᴏᴀᴅᴄᴀꜱᴛ:</b> {'ʀєɢɪꜱᴛєʀєᴅ ✅' if broadcast_registered else 'ᴍɪꜱꜱɪɴɢ ❌'}\n"
+        f"👀 <b>ᴡᴀᴛᴄʜєʀꜱ:</b> {len(core.WATCHERS)}\n"
+        f"👤 <b>ᴜꜱєʀꜱ:</b> {users}\n"
+        f"👥 <b>ɢʀᴏᴜᴘꜱ:</b> {groups}\n"
         "━━━━━━━━━━━━━━━━━━\n"
-        f"🗄 <b>Database:</b> {db_kind}\n"
-        f"💾 <b>Saved settings:</b> {saved}\n"
-        f"🔞 <b>NSFW image scan:</b> {esc(nsfw_state)}\n"
-        f"🐍 <b>Python:</b> {platform.python_version()}\n"
-        f"📦 <b>PTB:</b> {telegram.__version__}\n"
-        f"💻 <b>Host:</b> {esc(platform.system())} {esc(platform.machine())}\n"
-        "🟢 <b>Status:</b> Online and ready",
+        f"🗄 <b>ᴅᴀᴛᴀʙᴀꜱє:</b> {db_kind}\n"
+        f"💾 <b>ꜱᴀᴠєᴅ ꜱєᴛᴛɪɴɢꜱ:</b> {saved}\n"
+        f"🔞 <b>ɴꜱꜰᴡ ɪᴍᴀɢє ꜱᴄᴀɴ:</b> {esc(nsfw_state)}\n"
+        f"🐍 <b>ᴘʏᴛʜᴏɴ:</b> {platform.python_version()}\n"
+        f"📦 <b>ᴘᴛʙ:</b> {telegram.__version__}\n"
+        f"💻 <b>ʜᴏꜱᴛ:</b> {esc(platform.system())} {esc(platform.machine())}\n"
+        "🟢 <b>ꜱᴛᴀᴛᴜꜱ:</b> ᴏɴʟɪɴє ᴀɴᴅ ʀєᴀᴅʏ",
         photo=await user_photo(app.bot, me.id),
     )
 
@@ -253,9 +253,9 @@ async def dispatcher(update, ctx):
         try:
             await reply(
                 update,
-                f"⚠️ Something went wrong: "
+                f"⚠️ ꜱᴏᴍєᴛʜɪɴɢ ᴡєɴᴛ ᴡʀᴏɴɢ: "
                 f"<code>{esc(type(e).__name__)}</code>. "
-                f"Make sure I'm admin with the needed rights.",
+                f"ᴍᴀᴋє ꜱᴜʀє ɪ'ᴍ ᴀᴅᴍɪɴ ᴡɪᴛʜ ᴛʜє ɴєєᴅєᴅ ʀɪɢʜᴛꜱ.",
             )
         except Exception:
             pass
