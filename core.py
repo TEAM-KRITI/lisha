@@ -176,9 +176,9 @@ async def is_owner_of_chat(chat, uid, ctx):
 
 
 NOT_CONNECTED = (
-    "You are not connected to a group.\n"
-    "Send /connect in your group (as admin),\n"
-    "or /connect <chat id> here."
+    "ʏᴏᴜ ᴀʀє ɴᴏᴛ ᴄᴏɴɴєᴄᴛєᴅ ᴛᴏ ᴀ ɢʀᴏᴜᴘ.\n"
+    "ꜱєɴᴅ /connect ɪɴ ʏᴏᴜʀ ɢʀᴏᴜᴘ (ᴀꜱ ᴀᴅᴍɪɴ),\n"
+    "ᴏʀ /connect &lt;ᴄʜᴀᴛ ɪᴅ&gt; ʜєʀє."
 )
 
 
@@ -193,7 +193,7 @@ async def target(update, ctx, admin=True):
         if admin and not await is_admin(chat, user.id, ctx):
             await reply(
                 update,
-                "You need to be an admin to do that.",
+                "ʏᴏᴜ ɴєєᴅ ᴛᴏ ʙє ᴀɴ ᴀᴅᴍɪɴ ᴛᴏ ᴅᴏ ᴛʜᴀᴛ.",
             )
             return None
 
@@ -211,15 +211,15 @@ async def target(update, ctx, admin=True):
     except Exception:
         await reply(
             update,
-            "I can't reach the connected group any more. "
-            "Use /connections to pick another.",
+            "ɪ ᴄᴀɴ'ᴛ ʀєᴀᴄʜ ᴛʜє ᴄᴏɴɴєᴄᴛєᴅ ɢʀᴏᴜᴘ ᴀɴʏ ᴍᴏʀє. "
+            "ᴜꜱє /connections ᴛᴏ ᴘɪᴄᴋ ᴀɴᴏᴛʜєʀ.",
         )
         return None
 
     if admin and not await is_admin(c, user.id, ctx):
         await reply(
             update,
-            "You are no longer an admin of the connected group.",
+            "ʏᴏᴜ ᴀʀє ɴᴏ ʟᴏɴɢєʀ ᴀɴ ᴀᴅᴍɪɴ ᴏꜰ ᴛʜє ᴄᴏɴɴєᴄᴛєᴅ ɢʀᴏᴜᴘ.",
         )
         return None
 
@@ -273,8 +273,8 @@ async def resolve_user(update, ctx, args):
 
     await reply(
         update,
-        "I can't find that user. Reply to their message "
-        "or give a user id / known @username.",
+        "ɪ ᴄᴀɴ'ᴛ ꜰɪɴᴅ ᴛʜᴀᴛ ᴜꜱєʀ. ʀєᴘʟʏ ᴛᴏ ᴛʜєɪʀ ᴍєꜱꜱᴀɢє "
+        "ᴏʀ ɢɪᴠє ᴀ ᴜꜱєʀ ɪᴅ / ᴋɴᴏᴡɴ @ᴜꜱєʀɴᴀᴍє.",
     )
 
     return None
@@ -295,7 +295,7 @@ CUSTOM_EMOJI_MD = re.compile(
 _SC = dict(
     zip(
         "abcdefghijklmnopqrstuvwxyz",
-        "ᴀʙᴄᴅᴇꜰɢʜɪᴊᴋʟᴍɴᴏᴘǫʀꜱᴛᴜᴠᴡxʏᴢ",
+        "ᴀʙᴄᴅєꜰɢʜɪᴊᴋʟᴍɴᴏᴘǫʀꜱᴛᴜᴠᴡxʏᴢ",
     )
 )
 
@@ -478,8 +478,8 @@ BUTTON_STYLES = (
 )
 
 BTN_FORMAT_HELP = (
-    "Use: [Text](buttonurl://https://example.com) "
-    "— one button per line, no spaces inside the ( )."
+    "ᴜꜱє: [Text](buttonurl://https://example.com) "
+    "— ᴏɴє ʙᴜᴛᴛᴏɴ ᴘєʀ ʟɪɴє, ɴᴏ ꜱᴘᴀᴄєꜱ ɪɴꜱɪᴅє ᴛʜє ( )."
 )
 
 LINK_LINE_RE = re.compile(
@@ -630,7 +630,7 @@ def parse_buttons(raw, link_lines=False):
         ):
             state["err"] = (
                 state["err"]
-                or f"Button “{label}”: links must start with http(s):// or tg://"
+                or f"ʙᴜᴛᴛᴏɴ “{label}”: ʟɪɴᴋꜱ ᴍᴜꜱᴛ ꜱᴛᴀʀᴛ ᴡɪᴛʜ http(s):// ᴏʀ tg://"
             )
             return ""
 
@@ -638,7 +638,7 @@ def parse_buttons(raw, link_lines=False):
 
             state["err"] = (
                 state["err"]
-                or f"Too many buttons (max {MAX_BUTTONS})."
+                or f"ᴛᴏᴏ ᴍᴀɴʏ ʙᴜᴛᴛᴏɴꜱ (ᴍᴀx {MAX_BUTTONS})."
             )
 
             return ""
@@ -684,7 +684,7 @@ def parse_buttons(raw, link_lines=False):
         and (raw or "").lower().count("buttonurl") > state["seen"]
     ):
         state["err"] = (
-            "I couldn't read one of the buttons. "
+            "ɪ ᴄᴏᴜʟᴅɴ'ᴛ ʀєᴀᴅ ᴏɴє ᴏꜰ ᴛʜє ʙᴜᴛᴛᴏɴꜱ. "
             + BTN_FORMAT_HELP
         )
 
@@ -738,7 +738,7 @@ def fill_for(user, chat, count=None):
             user.first_name,
         ),
         "id": str(user.id),
-        "chatname": esc(chat.title or "this chat"),
+        "chatname": esc(chat.title or "ᴛʜɪꜱ ᴄʜᴀᴛ"),
         "count": str(count or ""),
     }
 
