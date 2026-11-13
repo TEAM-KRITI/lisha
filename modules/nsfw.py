@@ -17,6 +17,7 @@ import os
 import re
 import tempfile
 import threading
+import time
 from functools import lru_cache
 
 import httpx
@@ -31,15 +32,16 @@ from modules.guard import nsfw_card, protect_card, send_cards
 from modules.warns import ACTIONS, apply_action
 
 register_help("nsfw", [
-    ("nsfw", "Show or toggle the NSFW filter: /nsfw on|off. Removes adult keywords and (if configured) adult images"),
-    ("nsfwaction", "Choose what happens to the sender: /nsfwaction delete|warn|mute|ban"),
-    ("nsfwlevel", "How strict the image check is: /nsfwlevel strict|normal. Strict also removes partly nude / swimwear / lingerie pictures"),
-    ("nsfwtest", "Admins: reply to a photo / sticker with /nsfwtest to see what the scanner finds in it"),
-    ("nsfwallow", "Exempt a user from the NSFW filter (reply or user id / @username). The card's Whitelist button does the same"),
-    ("nsfwunallow", "Remove a user's NSFW exemption"),
-    ("nsfwlist", "Show the custom words blocked in this chat"),
-    ("addnsfw", "Block an extra word or phrase: /addnsfw &lt;word&gt;"),
-    ("rmnsfw", "Stop blocking a custom word: /rmnsfw &lt;word&gt;"),
+    ("nsfw", "ꜱʜᴏᴡ ᴏʀ ᴛᴏɢɢʟᴇ ᴛʜᴇ ɴꜱꜰᴡ ꜰɪʟᴛᴇʀ: /nsfw on|off. ʀᴇᴍᴏᴠᴇꜱ ᴀᴅᴜʟᴛ ᴋᴇʏᴡᴏʀᴅꜱ ᴀɴᴅ (ɪꜰ ᴄᴏɴꜰɪɢᴜʀᴇᴅ) ᴀᴅᴜʟᴛ ɪᴍᴀɢᴇꜱ"),
+    ("nsfwaction", "ᴄʜᴏᴏꜱᴇ ᴡʜᴀᴛ ʜᴀᴘᴘᴇɴꜱ ᴛᴏ ᴛʜᴇ ꜱᴇɴᴅᴇʀ: /nsfwaction delete|warn|mute|ban"),
+    ("nsfwlevel", "ʜᴏᴡ ꜱᴛʀɪᴄᴛ ᴛʜᴇ ɪᴍᴀɢᴇ ᴄʜᴇᴄᴋ ɪꜱ: /nsfwlevel strict|normal. ꜱᴛʀɪᴄᴛ ᴀʟꜱᴏ ʀᴇᴍᴏᴠᴇꜱ ᴘᴀʀᴛʟʏ ɴᴜᴅᴇ / ꜱᴡɪᴍᴡᴇᴀʀ / ʟɪɴɢᴇʀɪᴇ ᴘɪᴄᴛᴜʀᴇꜱ"),
+    ("nsfwdp", "ᴅᴇʟᴇᴛᴇ ᴍᴇꜱꜱᴀɢᴇꜱ ᴏꜰ ᴜꜱᴇʀꜱ ᴡʜᴏꜱᴇ ᴘʀᴏꜰɪʟᴇ ᴘʜᴏᴛᴏ ɪꜱ ᴀᴅᴜʟᴛ: /nsfwdp on|off"),
+    ("nsfwtest", "ᴀᴅᴍɪɴꜱ: ʀᴇᴘʟʏ ᴛᴏ ᴀ ᴘʜᴏᴛᴏ / ꜱᴛɪᴄᴋᴇʀ ᴡɪᴛʜ /nsfwtest ᴛᴏ ꜱᴇᴇ ᴡʜᴀᴛ ᴛʜᴇ ꜱᴄᴀɴɴᴇʀ ꜰɪɴᴅꜱ ɪɴ ɪᴛ"),
+    ("nsfwallow", "ᴇxᴇᴍᴘᴛ ᴀ ᴜꜱᴇʀ ꜰʀᴏᴍ ᴛʜᴇ ɴꜱꜰᴡ ꜰɪʟᴛᴇʀ (ʀᴇᴘʟʏ ᴏʀ ᴜꜱᴇʀ ɪᴅ / @username). ᴛʜᴇ ᴄᴀʀᴅ'ꜱ ᴡʜɪᴛᴇʟɪꜱᴛ ʙᴜᴛᴛᴏɴ ᴅᴏᴇꜱ ᴛʜᴇ ꜱᴀᴍᴇ"),
+    ("nsfwunallow", "ʀᴇᴍᴏᴠᴇ ᴀ ᴜꜱᴇʀ'ꜱ ɴꜱꜰᴡ ᴇxᴇᴍᴘᴛɪᴏɴ"),
+    ("nsfwlist", "ꜱʜᴏᴡ ᴛʜᴇ ᴄᴜꜱᴛᴏᴍ ᴡᴏʀᴅꜱ ʙʟᴏᴄᴋᴇᴅ ɪɴ ᴛʜɪꜱ ᴄʜᴀᴛ"),
+    ("addnsfw", "ʙʟᴏᴄᴋ ᴀɴ ᴇxᴛʀᴀ ᴡᴏʀᴅ ᴏʀ ᴘʜʀᴀꜱᴇ: /addnsfw &lt;ᴡᴏʀᴅ&gt;"),
+    ("rmnsfw", "ꜱᴛᴏᴘ ʙʟᴏᴄᴋɪɴɢ ᴀ ᴄᴜꜱᴛᴏᴍ ᴡᴏʀᴅ: /rmnsfw &lt;ᴡᴏʀᴅ&gt;"),
 ])
 
 LOCAL_SCAN = importlib.util.find_spec("nudenet") is not None and importlib.util.find_spec("PIL") is not None
@@ -55,7 +57,7 @@ DEFAULT_WORDS = (
 
 
 def get_cfg(chat_id):
-    return {"on": False, "action": "delete", "words": [], "level": "strict", "allow": [], **db.get(f"c:{chat_id}", "nsfw", {})}
+    return {"on": False, "action": "delete", "words": [], "level": "strict", "allow": [], "dp": True, **db.get(f"c:{chat_id}", "nsfw", {})}
 
 
 def save_cfg(chat_id, cfg):
@@ -237,14 +239,14 @@ async def preload():
     """Load the model at startup so a problem shows up in the start message instead of failing silently."""
     if LOCAL_SCAN:
         det = await asyncio.to_thread(_load_detector)
-        return "✅ local NudeNet loaded" if det else f"❌ NudeNet failed: {_DET_ERR}"
-    return "✅ Sightengine API" if API_SCAN else "❌ off (nudenet not installed)"
+        return "✅ ʟᴏᴄᴀʟ ɴᴜᴅᴇɴᴇᴛ ʟᴏᴀᴅᴇᴅ" if det else f"❌ ɴᴜᴅᴇɴᴇᴛ ꜰᴀɪʟᴇᴅ: {_DET_ERR}"
+    return "✅ ꜱɪɢʜᴛᴇɴɢɪɴᴇ ᴀᴘɪ" if API_SCAN else "❌ ᴏꜰꜰ (ɴᴜᴅᴇɴᴇᴛ ɴᴏᴛ ɪɴꜱᴛᴀʟʟᴇᴅ)"
 
 
 def model_state():
     if LOCAL_SCAN:
-        return "on (local, no API)" if _DET_ERR is None else f"BROKEN: {_DET_ERR}"
-    return "on (Sightengine)" if API_SCAN else "off (nudenet is not installed)"
+        return "ᴏɴ (ʟᴏᴄᴀʟ, ɴᴏ ᴀᴘɪ)" if _DET_ERR is None else f"ʙʀᴏᴋᴇɴ: {_DET_ERR}"
+    return "ᴏɴ (ꜱɪɢʜᴛᴇɴɢɪɴᴇ)" if API_SCAN else "ᴏꜰꜰ (ɴᴜᴅᴇɴᴇᴛ ɪꜱ ɴᴏᴛ ɪɴꜱᴛᴀʟʟᴇᴅ)"
 
 
 # ───────────────────────── sticker packs ─────────────────────────
@@ -270,6 +272,39 @@ async def sticker_pack_hit(ctx, st, custom_words):
     return bool(_PACK_RE.search(t)) or text_hit(t, custom_words)
 
 
+# ───────────────────────── profile photo ─────────────────────────
+_DP = {}          # (user_id, level) -> (checked_at, is_adult)
+DP_TTL = 6 * 3600  # a profile photo is re-checked every 6 hours
+
+
+async def profile_photo_hit(ctx, user_id, level):
+    """True if the user's current profile photo is adult. Cached, so the photo is scanned once per few hours."""
+    key = (user_id, level)
+    now = time.time()
+    cached = _DP.get(key)
+    if cached and now - cached[0] < DP_TTL:
+        return cached[1]
+    try:
+        photos = await ctx.bot.get_user_profile_photos(user_id, limit=1)
+        verdict = False
+        if photos.total_count and photos.photos:
+            sizes = sorted(photos.photos[0], key=lambda p: p.width * p.height)
+            ref = next((p for p in sizes if max(p.width, p.height) >= 640), sizes[-1])
+            info = await media_info(ref)
+            if info is None:                       # scan not possible right now: do not cache, do not punish
+                return False
+            verdict = is_adult(info, level)
+            log.info("nsfw profile photo of %s: exposed=%.2f revealing=%s -> %s", user_id, info["exposed"],
+                     info["revealing"], "REMOVE" if verdict else "ok")
+    except Exception:
+        log.exception("nsfw profile photo check failed")
+        return False
+    if len(_DP) > 5000:
+        _DP.clear()
+    _DP[key] = (now, verdict)
+    return verdict
+
+
 # ───────────────────────── commands ─────────────────────────
 @command("nsfw", "antinsfw")
 async def cmd_nsfw(update, ctx):
@@ -279,14 +314,30 @@ async def cmd_nsfw(update, ctx):
     cfg = get_cfg(chat.id)
     if ctx.args and ctx.args[0].lower() in ("on", "off", "yes", "no"):
         if not await is_admin(chat, update.effective_user.id, ctx):
-            return await reply(update, "Admins only.")
+            return await reply(update, "ᴀᴅᴍɪɴꜱ ᴏɴʟʏ.")
         cfg["on"] = ctx.args[0].lower() in ("on", "yes")
         save_cfg(chat.id, cfg)
-        return await reply(update, f"NSFW filter turned {'on' if cfg['on'] else 'off'}.")
-    await reply(update, f"<b>NSFW filter</b> in {esc(chat.title)}: <b>{'on' if cfg['on'] else 'off'}</b>\n"
-                        f"Action: {cfg['action']}\nCustom words: {len(cfg['words'])}\nExempted users: {len(cfg['allow'])}\n"
-                        f"Image scanning: {model_state()}\nStrictness: {cfg['level']}\n\n"
-                        "Change with /nsfw on|off, /nsfwaction delete|warn|mute|ban and /nsfwlevel strict|normal.")
+        return await reply(update, f"ɴꜱꜰᴡ ꜰɪʟᴛᴇʀ ᴛᴜʀɴᴇᴅ {'ᴏɴ' if cfg['on'] else 'ᴏꜰꜰ'}.")
+    await reply(update, f"<b>ɴꜱꜰᴡ ꜰɪʟᴛᴇʀ</b> ɪɴ {esc(chat.title)}: <b>{'ᴏɴ' if cfg['on'] else 'ᴏꜰꜰ'}</b>\n"
+                        f"ᴀᴄᴛɪᴏɴ: {cfg['action']}\nᴄᴜꜱᴛᴏᴍ ᴡᴏʀᴅꜱ: {len(cfg['words'])}\nᴇxᴇᴍᴘᴛᴇᴅ ᴜꜱᴇʀꜱ: {len(cfg['allow'])}\n"
+                        f"ɪᴍᴀɢᴇ ꜱᴄᴀɴɴɪɴɢ: {model_state()}\nꜱᴛʀɪᴄᴛɴᴇꜱꜱ: {cfg['level']}\n"
+                        f"ᴘʀᴏꜰɪʟᴇ ᴘʜᴏᴛᴏ ᴄʜᴇᴄᴋ: {'ᴏɴ' if cfg['dp'] else 'ᴏꜰꜰ'}\n\n"
+                        "ᴄʜᴀɴɢᴇ ᴡɪᴛʜ /nsfw on|off, /nsfwaction delete|warn|mute|ban, /nsfwlevel strict|normal "
+                        "ᴀɴᴅ /nsfwdp on|off.")
+
+
+@command("nsfwdp")
+async def cmd_nsfwdp(update, ctx):
+    chat = await target(update, ctx)
+    if not chat:
+        return
+    if not ctx.args or ctx.args[0].lower() not in ("on", "off"):
+        return await reply(update, "ᴜꜱᴀɢᴇ: /nsfwdp on|off\nᴡʜᴇɴ ᴏɴ, ᴍᴇꜱꜱᴀɢᴇꜱ ᴏꜰ ᴜꜱᴇʀꜱ ᴡʜᴏꜱᴇ ᴘʀᴏꜰɪʟᴇ ᴘʜᴏᴛᴏ ɪꜱ ᴀᴅᴜʟᴛ "
+                                   "ᴀʀᴇ ᴅᴇʟᴇᴛᴇᴅ.")
+    cfg = get_cfg(chat.id)
+    cfg["dp"] = ctx.args[0].lower() == "on"
+    save_cfg(chat.id, cfg)
+    await reply(update, f"ᴘʀᴏꜰɪʟᴇ ᴘʜᴏᴛᴏ ᴄʜᴇᴄᴋ ᴛᴜʀɴᴇᴅ {'ᴏɴ' if cfg['dp'] else 'ᴏꜰꜰ'}.")
 
 
 @command("nsfwaction")
@@ -295,11 +346,11 @@ async def cmd_nsfwaction(update, ctx):
     if not chat:
         return
     if not ctx.args or ctx.args[0].lower() not in ACTIONS:
-        return await reply(update, "Usage: /nsfwaction " + "|".join(ACTIONS))
+        return await reply(update, "ᴜꜱᴀɢᴇ: /nsfwaction " + "|".join(ACTIONS))
     cfg = get_cfg(chat.id)
     cfg["action"] = ctx.args[0].lower()
     save_cfg(chat.id, cfg)
-    await reply(update, f"NSFW action set to {cfg['action']}.")
+    await reply(update, f"ɴꜱꜰᴡ ᴀᴄᴛɪᴏɴ ꜱᴇᴛ ᴛᴏ {cfg['action']}.")
 
 
 @command("nsfwlevel")
@@ -308,33 +359,33 @@ async def cmd_nsfwlevel(update, ctx):
     if not chat:
         return
     if not ctx.args or ctx.args[0].lower() not in ("strict", "normal"):
-        return await reply(update, "Usage: /nsfwlevel strict|normal\n<b>strict</b>: also removes partly nude, swimwear and "
-                                   "lingerie pictures. <b>normal</b>: only clearly nude ones.")
+        return await reply(update, "ᴜꜱᴀɢᴇ: /nsfwlevel strict|normal\n<b>ꜱᴛʀɪᴄᴛ</b>: ᴀʟꜱᴏ ʀᴇᴍᴏᴠᴇꜱ ᴘᴀʀᴛʟʏ ɴᴜᴅᴇ, ꜱᴡɪᴍᴡᴇᴀʀ ᴀɴᴅ "
+                                   "ʟɪɴɢᴇʀɪᴇ ᴘɪᴄᴛᴜʀᴇꜱ. <b>ɴᴏʀᴍᴀʟ</b>: ᴏɴʟʏ ᴄʟᴇᴀʀʟʏ ɴᴜᴅᴇ ᴏɴᴇꜱ.")
     cfg = get_cfg(chat.id)
     cfg["level"] = ctx.args[0].lower()
     save_cfg(chat.id, cfg)
-    await reply(update, f"NSFW strictness set to {cfg['level']}.")
+    await reply(update, f"ɴꜱꜰᴡ ꜱᴛʀɪᴄᴛɴᴇꜱꜱ ꜱᴇᴛ ᴛᴏ {cfg['level']}.")
 
 
 @command("nsfwtest")
 async def cmd_nsfwtest(update, ctx):
     chat, msg = update.effective_chat, update.effective_message
     if not await is_admin(chat, update.effective_user.id, ctx):
-        return await reply(update, "Admins only.")
+        return await reply(update, "ᴀᴅᴍɪɴꜱ ᴏɴʟʏ.")
     rep_msg = msg.reply_to_message
     ref = media_ref(rep_msg) if rep_msg else None
     if ref is None:
-        return await reply(update, "Reply to a photo / sticker / GIF / video with /nsfwtest.")
+        return await reply(update, "ʀᴇᴘʟʏ ᴛᴏ ᴀ ᴘʜᴏᴛᴏ / ꜱᴛɪᴄᴋᴇʀ / ɢɪꜰ / ᴠɪᴅᴇᴏ ᴡɪᴛʜ /nsfwtest.")
     if not MEDIA_SCAN:
-        return await reply(update, f"Image scanning: {model_state()}")
+        return await reply(update, f"ɪᴍᴀɢᴇ ꜱᴄᴀɴɴɪɴɢ: {model_state()}")
     info = await media_info(ref)
     if info is None:
-        return await reply(update, f"❌ The scan failed. Image scanning: {model_state()}\nCheck the bot logs.")
+        return await reply(update, f"❌ ᴛʜᴇ ꜱᴄᴀɴ ꜰᴀɪʟᴇᴅ. ɪᴍᴀɢᴇ ꜱᴄᴀɴɴɪɴɢ: {model_state()}\nᴄʜᴇᴄᴋ ᴛʜᴇ ʙᴏᴛ ʟᴏɢꜱ.")
     level = get_cfg(chat.id)["level"]
-    seen = "\n".join(f"• {k}: {v}" for v, k in info["seen"][:10]) or "nothing found"
-    await reply(update, f"<b>Scan result</b> (strictness: {level})\nExposed score: {info['exposed']:.2f}\n"
-                        f"Revealing (swimwear/lingerie): {'yes' if info['revealing'] else 'no'}\n"
-                        f"Would be removed: <b>{'YES' if is_adult(info, level) else 'no'}</b>\n\n{seen}")
+    seen = "\n".join(f"• {k}: {v}" for v, k in info["seen"][:10]) or "ɴᴏᴛʜɪɴɢ ꜰᴏᴜɴᴅ"
+    await reply(update, f"<b>ꜱᴄᴀɴ ʀᴇꜱᴜʟᴛ</b> (ꜱᴛʀɪᴄᴛɴᴇꜱꜱ: {level})\nᴇxᴘᴏꜱᴇᴅ ꜱᴄᴏʀᴇ: {info['exposed']:.2f}\n"
+                        f"ʀᴇᴠᴇᴀʟɪɴɢ (ꜱᴡɪᴍᴡᴇᴀʀ/ʟɪɴɢᴇʀɪᴇ): {'ʏᴇꜱ' if info['revealing'] else 'ɴᴏ'}\n"
+                        f"ᴡᴏᴜʟᴅ ʙᴇ ʀᴇᴍᴏᴠᴇᴅ: <b>{'ʏᴇꜱ' if is_adult(info, level) else 'ɴᴏ'}</b>\n\n{seen}")
 
 
 @command("nsfwallow")
@@ -348,7 +399,7 @@ async def cmd_nsfwallow(update, ctx):
         if r[0] not in cfg["allow"]:
             cfg["allow"].append(r[0])
         save_cfg(chat.id, cfg)
-        await reply(update, f"{mention(r[0], r[1])} is exempt from the NSFW filter.")
+        await reply(update, f"{mention(r[0], r[1])} ɪꜱ ᴇxᴇᴍᴘᴛ ꜰʀᴏᴍ ᴛʜᴇ ɴꜱꜰᴡ ꜰɪʟᴛᴇʀ.")
 
 
 @command("nsfwunallow")
@@ -361,7 +412,7 @@ async def cmd_nsfwunallow(update, ctx):
         cfg = get_cfg(chat.id)
         cfg["allow"] = [u for u in cfg["allow"] if u != r[0]]
         save_cfg(chat.id, cfg)
-        await reply(update, f"{mention(r[0], r[1])} is no longer exempt.")
+        await reply(update, f"{mention(r[0], r[1])} ɪꜱ ɴᴏ ʟᴏɴɢᴇʀ ᴇxᴇᴍᴘᴛ.")
 
 
 @command("nsfwlist")
@@ -370,8 +421,8 @@ async def cmd_nsfwlist(update, ctx):
     if not chat:
         return
     words = get_cfg(chat.id)["words"]
-    await reply(update, "<b>Custom NSFW words</b>\n\n" + "\n".join(f"• <code>{esc(w)}</code>" for w in words)
-                if words else "No custom words. The built-in list is always active while the filter is on.")
+    await reply(update, "<b>ᴄᴜꜱᴛᴏᴍ ɴꜱꜰᴡ ᴡᴏʀᴅꜱ</b>\n\n" + "\n".join(f"• <code>{esc(w)}</code>" for w in words)
+                if words else "ɴᴏ ᴄᴜꜱᴛᴏᴍ ᴡᴏʀᴅꜱ. ᴛʜᴇ ʙᴜɪʟᴛ-ɪɴ ʟɪꜱᴛ ɪꜱ ᴀʟᴡᴀʏꜱ ᴀᴄᴛɪᴠᴇ ᴡʜɪʟᴇ ᴛʜᴇ ꜰɪʟᴛᴇʀ ɪꜱ ᴏɴ.")
 
 
 @command("addnsfw")
@@ -382,12 +433,12 @@ async def cmd_addnsfw(update, ctx):
     word, _ = split_quoted(args_text(update.effective_message))
     word = word.lower().strip()
     if not word:
-        return await reply(update, 'Usage: /addnsfw &lt;word&gt;  (or  /addnsfw "two words")')
+        return await reply(update, 'ᴜꜱᴀɢᴇ: /addnsfw &lt;ᴡᴏʀᴅ&gt;  (ᴏʀ  /addnsfw "ᴛᴡᴏ ᴡᴏʀᴅꜱ")')
     cfg = get_cfg(chat.id)
     if word not in cfg["words"]:
         cfg["words"].append(word)
     save_cfg(chat.id, cfg)
-    await reply(update, f"Blocked: <code>{esc(word)}</code>")
+    await reply(update, f"ʙʟᴏᴄᴋᴇᴅ: <code>{esc(word)}</code>")
 
 
 @command("rmnsfw")
@@ -400,13 +451,13 @@ async def cmd_rmnsfw(update, ctx):
     if word.lower().strip() in cfg["words"]:
         cfg["words"].remove(word.lower().strip())
         save_cfg(chat.id, cfg)
-        return await reply(update, f"No longer blocked: <code>{esc(word)}</code>")
-    await reply(update, "That word isn't in the custom list.")
+        return await reply(update, f"ɴᴏ ʟᴏɴɢᴇʀ ʙʟᴏᴄᴋᴇᴅ: <code>{esc(word)}</code>")
+    await reply(update, "ᴛʜᴀᴛ ᴡᴏʀᴅ ɪꜱɴ'ᴛ ɪɴ ᴛʜᴇ ᴄᴜꜱᴛᴏᴍ ʟɪꜱᴛ.")
 
 
 # ───────────────────────── watcher ─────────────────────────
 def _buttons():
-    return Markup([[Btn("📢 Updates", url=UPDATES_URL), Btn("💬 Support", url=SUPPORT_URL)]])
+    return Markup([[Btn("📢 ᴜᴘᴅᴀᴛᴇꜱ", url=UPDATES_URL), Btn("💬 ꜱᴜᴘᴘᴏʀᴛ", url=SUPPORT_URL)]])
 
 
 @watcher(50)
@@ -422,17 +473,21 @@ async def nsfw_watcher(update, ctx):
     word = text_match(text, words) if text else None
     ref = media_ref(msg) if MEDIA_SCAN else None
     pack = bool(msg.sticker) and await sticker_pack_hit(ctx, msg.sticker, words)
-    if not (word or pack) and ref is None:
+    dp = bool(MEDIA_SCAN and cfg.get("dp", True)) and await profile_photo_hit(ctx, user.id, level)
+    if not (word or pack or dp) and ref is None:
         return
     admin = await is_admin(chat, user.id, ctx)
     if admin:
         word = None                      # admin text / commands are left alone; their pictures and stickers are not
+        dp = False                       # an admin's profile photo never blocks their messages
         if not pack and ref is None:
             return
     if word:
-        what = f"Keyword: {word}"
+        what = f"ᴋᴇʏᴡᴏʀᴅ: {word}"
     elif pack:
-        what = f"Adult sticker pack ({msg.sticker.set_name})"
+        what = f"ᴀᴅᴜʟᴛ ꜱᴛɪᴄᴋᴇʀ ᴘᴀᴄᴋ ({msg.sticker.set_name})"
+    elif dp:
+        what = "ᴀᴅᴜʟᴛ ᴘʀᴏꜰɪʟᴇ ᴘʜᴏᴛᴏ"
     else:
         try:
             info = await media_info(ref)
@@ -446,17 +501,22 @@ async def nsfw_watcher(update, ctx):
                  info["revealing"], level, "REMOVE" if verdict else "ok")
         if not verdict:
             return
-        kind = "sticker" if msg.sticker else "image"
-        what = (f"Explicit {kind} ({info['exposed']:.0%})" if info["exposed"] >= min(NSFW_THRESHOLD, 0.3)
-                else f"Revealing {kind} (swimwear / lingerie)")
+        kind = "ꜱᴛɪᴄᴋᴇʀ" if msg.sticker else "ɪᴍᴀɢᴇ"
+        what = (f"ᴇxᴘʟɪᴄɪᴛ {kind} ({info['exposed']:.0%})" if info["exposed"] >= min(NSFW_THRESHOLD, 0.3)
+                else f"ʀᴇᴠᴇᴀʟɪɴɢ {kind} (ꜱᴡɪᴍᴡᴇᴀʀ / ʟɪɴɢᴇʀɪᴇ)")
     try:
         await msg.delete()
     except Exception:
         pass
     if admin:                            # deleted, but an admin is never warned / muted / banned
         if cooldown_ok((chat.id, user.id, "nsfw")):
-            await temp_notice(ctx, chat.id, f"🔞 NSFW content of {mention(user.id, user.first_name)} was removed.",
-                              10, reply_markup=_buttons())
+            await temp_notice(
+                ctx, chat.id,
+                "🚨🔞 <b>ɴꜱꜰᴡ ᴄᴏɴᴛᴇɴᴛ ʀᴇᴍᴏᴠᴇᴅ</b> 🔞🚨\n\n"
+                f"<blockquote>👤 <b>ᴜꜱᴇʀ:</b> {mention(user.id, user.first_name)}\n"
+                f"📛 <b>ʀᴇᴀꜱᴏɴ:</b> {esc(what)}\n"
+                "⚠️ <b>ᴀᴅᴍɪɴ ʜᴏɴᴇ ᴋɪ ᴡᴀᴊᴀʜ ꜱᴇ ᴋᴏɪ ᴀᴄᴛɪᴏɴ ɴᴀʜɪ ʟɪʏᴀ ɢᴀʏᴀ</b></blockquote>",
+                10, reply_markup=_buttons())
         return True
     if not cooldown_ok((chat.id, user.id, "nsfw")):
         return True
@@ -466,14 +526,14 @@ async def nsfw_watcher(update, ctx):
     try:
         out = await apply_action(ctx, chat, user, action, "NSFW content")
         if action == "mute":
-            result, muted = "🔇 <b>User Has Been Muted!</b>", True
+            result, muted = "🔇 <b>ᴜꜱᴇʀ ʜᴀꜱ ʙᴇᴇɴ ᴍᴜᴛᴇᴅ!</b>", True
         elif action == "ban":
-            result = "🚫 <b>User Has Been Banned!</b>"
+            result = "🚫 <b>ᴜꜱᴇʀ ʜᴀꜱ ʙᴇᴇɴ ʙᴀɴɴᴇᴅ!</b>"
         elif action == "warn" and out:
             result = out
     except Exception:
         log.exception("nsfw action %s failed in %s", action, chat.id)
-        result = "⚠️ I need the right to delete messages and restrict / ban members."
+        result = "⚠️ ɪ ɴᴇᴇᴅ ᴛʜᴇ ʀɪɢʜᴛ ᴛᴏ ᴅᴇʟᴇᴛᴇ ᴍᴇꜱꜱᴀɢᴇꜱ ᴀɴᴅ ʀᴇꜱᴛʀɪᴄᴛ / ʙᴀɴ ᴍᴇᴍʙᴇʀꜱ."
     await send_cards(ctx, chat, user, "nsfw", nsfw_card(user, what, n, result), protect_card(user, "nsfw", what, n),
                      muted=muted)
     return True
