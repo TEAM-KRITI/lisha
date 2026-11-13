@@ -113,10 +113,10 @@ async def cmd_start(update, ctx):
     payload = ctx.args[0] if ctx.args else ""
     # Logger: every /start in private is reported, as many times as the user presses it
     uname = f"@{esc(user.username)}" if user.username else "—"
-    await send_log(ctx.bot, f"👤 <b>User started the bot</b>\n"
-                            f"Name: {mention(user.id, user.full_name)}\n"
-                            f"Username: {uname}\n"
-                            f"ID: <code>{user.id}</code>" + (f"\nPayload: <code>{esc(payload)}</code>" if payload else ""),
+    await send_log(ctx.bot, f"👤 <b>ᴜꜱєʀ ꜱᴛᴀʀᴛєᴅ ᴛʜє ʙᴏᴛ</b>\n"
+                            f"ɴᴀᴍє: {mention(user.id, user.full_name)}\n"
+                            f"ᴜꜱєʀɴᴀᴍє: {uname}\n"
+                            f"ɪᴅ: <code>{user.id}</code>" + (f"\nᴘᴀʏʟᴏᴀᴅ: <code>{esc(payload)}</code>" if payload else ""),
                    photo=await user_photo(ctx.bot, user.id))
     if payload == "help":
         return await reply(update, HELP_HEADER, reply_markup=help_markup())
